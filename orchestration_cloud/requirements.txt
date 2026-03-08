@@ -1,0 +1,5 @@
+scrapy==2.11.0
+psycopg2-binary
+asyncpg
+azure-storage-blob>=12.0.0
+azure-identity>=1.0.0
