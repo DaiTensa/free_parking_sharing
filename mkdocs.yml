@@ -1,0 +1,78 @@
+site_name: Free Parking Sharing — Documentation
+site_description: Documentation technique du projet Free Parking Sharing (RNCP Data Engineer)
+site_author: Dai Tensaout
+repo_url: https://github.com/DaiTensa/free_parking_sharing
+repo_name: DaiTensa/free_parking_sharing
+edit_uri: edit/main/docs/
+
+theme:
+  name: material
+  language: fr
+  palette:
+    - scheme: default
+      primary: blue
+      accent: cyan
+      toggle:
+        icon: material/weather-night
+        name: Mode sombre
+    - scheme: slate
+      primary: blue
+      accent: cyan
+      toggle:
+        icon: material/weather-sunny
+        name: Mode clair
+  features:
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - search.highlight
+    - search.suggest
+    - content.code.copy
+    - content.code.annotate
+  icon:
+    repo: fontawesome/brands/github
+
+plugins:
+  - search:
+      lang: fr
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.tabbed:
+      alternate_style: true
+  - tables
+  - attr_list
+  - md_in_html
+  - toc:
+      permalink: true
+
+nav:
+  - Accueil: index.md
+  - Architecture:
+      - Spécifications Techniques: specifications_techniques.md
+      - Architecture Géolocalisation: geolocalization_architecture.md
+      - Plan de Déploiement Azure: azure_deployment_plan.md
+  - API REST:
+      - Documentation des Endpoints: api_documentation.md
+  - Data Engineering:
+      - Pipeline PBF & Airflow: pbf_orchestration_guide.md
+      - Intégration Nominatim: nominatim_integration_guide.md
+      - Guide DBeaver & Nominatim: dbeaver_nominatim_guide.md
+  - Base de Données:
+      - Initialisation: database_initialization.md
+  - Déploiement:
+      - Guide de Déploiement: deployment_guide.md
+  - Développement:
+      - Guide des Tests: testing_guide.md
+      - Troubleshooting: troubleshooting_airflow_nominatim.md
