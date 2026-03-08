@@ -162,9 +162,9 @@ docker compose -f orchestration/docker-compose.yaml up -d
 
 Tous les services partagent le réseau Docker `free_parking_sharing_default`, permettant la communication inter-services :
 
-- Airflow peut accéder à Nominatim via `http://nominatim:8080`
-- Airflow peut accéder à la base de données parking via `parking-postgres:5432`
-- Les services externes accèdent via les ports mappés sur `localhost`
+- Airflow peut accéder à Nominatim via `http://nominatim:8080` (port interne Docker ; port externe : `localhost:8082`)
+- Airflow peut accéder à la base de données parking via `parking-postgres:5432` (port interne Docker ; port externe : `localhost:5436`)
+- Les services externes (API FastAPI, navigateur) accèdent via les ports mappés sur `localhost`
 
 ---
 

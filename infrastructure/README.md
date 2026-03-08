@@ -1,6 +1,6 @@
 # Infrastructure Terraform - Free Parking Sharing
 
-Architecture modulaire avec 3 environnements (dev, staging, prod) et 7 modules réutilisables.
+Architecture modulaire avec 3 environnements (dev, staging, prod) et 9 modules réutilisables.
 
 > [!NOTE]
 > Cette documentation couvre les étapes de création et déploiement de l'infrastructure modulaire Terraform pour le projet Free Parking Sharing.
@@ -41,8 +41,9 @@ infrastructure/
 │   ├── monitoring/           # Log Analytics + Alerts
 │   ├── data_lake/            # ADLS Gen2 Medallion (Bronze/Silver/Gold)
 │   ├── database/             # PostgreSQL Flexible Server
-│   └── compute/              # Container Apps + ACR
-└── old_monolithic_structure/ # Archive de l'ancienne structure
+│   ├── compute/              # Container Apps + ACR
+│   ├── rbac/                 # Role Assignments Managed Identity / SP Airflow
+│   └── vm_nominatim/         # VM Ubuntu 22.04 pour Nominatim (IaaS)
 ```
 
 ---
@@ -519,7 +520,7 @@ az ad sp show --id <appId> --query id -o tsv
 
 ### Etat actuel
 
-- 7 modules Terraform deployes et valides
+- 9 modules Terraform deployes et valides
 - Infrastructure Azure fonctionnelle : PostgreSQL, ADLS Gen2, Container Apps, Key Vault
 - Orchestration Airflow locale connectee a Azure (`orchestration_cloud/`)
 - RBAC conditionnel pour Service Principal (active si `airflow_sp_object_id` renseigne)
