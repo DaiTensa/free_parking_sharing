@@ -103,8 +103,12 @@ etapes_realisees/
 # Configuration agent IA (workflows internes, pas utiles pour les autres)
 .agent/
 
-# Uploads utilisateurs (contenu dynamique, doit rester local)
-uploads/
+# Uploads utilisateurs : ignorer les fichiers images, conserver la structure
+uploads/profile_pictures/*.jpg
+uploads/profile_pictures/*.jpeg
+uploads/profile_pictures/*.png
+uploads/profile_pictures/*.gif
+uploads/profile_pictures/*.webp
 
 # Base de données SQLite locale (générée automatiquement par init_db.py)
 parking.db
