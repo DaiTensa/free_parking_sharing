@@ -88,6 +88,9 @@ venv/
 # MkDocs build output
 site/
 
+# Volumes Docker OpenMetadata (données binaires MySQL, ne pas commiter)
+infrastructure/catalog/
+
 # Documents de certification et rapports (pas du code, pas sur GitHub)
 E1_E2_E3/
 E4_Rapport_Pro/
