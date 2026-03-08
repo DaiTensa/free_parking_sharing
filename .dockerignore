@@ -1,0 +1,53 @@
+# Git
+.git
+.gitignore
+
+# Python
+__pycache__
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+*.egg-info/
+
+# Airflow local
+orchestration/logs/
+orchestration/plugins/
+orchestration/.env
+
+# Data
+data/
+*.db
+*.osm.pbf
+
+# Infrastructure
+infrastructure/
+.terraform/
+*.tfstate
+*.tfstate.backup
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Documentation
+*.md
+!README.md
+
+# Tests
+tests/
+pytest_cache/
+
+# Streamlit
+# streamlit_app/ exclu pour les autres builds, mais requis pour Frontend
+
+# Scripts
+scripts/*.log
+deploy_all.sh
+destroy_all.sh
+start_services.sh
+stop_services.sh

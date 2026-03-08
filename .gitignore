@@ -1,0 +1,110 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+config.py
+
+# Environment
+.env
+.env.local
+*.env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+data
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Logs
+*.log
+
+# orchestration
+orchestration/logs
+#orchestration/.env
+
+# Terraform
+*.tfstate
+*.tfvars
+*.tfstate.*
+.terraform/
+tfplan
+*.hcl
+# Azure
+.azure/
+# Environnement
+.env
+*.env
+# Base de données
+*.db
+*.sqlite
+*.sqlite3
+# Données volumineuses
+data/pbf/*.pbf
+data/pbf/archive/*.pbf
+# Logs
+logs/
+*.log
+# Python
+__pycache__/
+venv/
+*.pyc
+.pytest_cache/
+# IDE
+.vscode/
+.idea/
+
+# MkDocs build output
+site/
+
+# Documents de certification et rapports (pas du code, pas sur GitHub)
+E1_E2_E3/
+E4_Rapport_Pro/
+E5_Rapport_Pro/
+E6_Rapport_Pro/
+E7_Rapport_Pro/
+certif/
+etapes_realisees/
+
+# Configuration agent IA (workflows internes, pas utiles pour les autres)
+.agent/
+
+# Uploads utilisateurs (contenu dynamique, doit rester local)
+uploads/
+
+# Base de données SQLite locale (générée automatiquement par init_db.py)
+parking.db
+
+# Logs applicatifs
+logs/
