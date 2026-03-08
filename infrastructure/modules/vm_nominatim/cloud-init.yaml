@@ -1,0 +1,77 @@
+#cloud-config
+# VM Nominatim - Phase 1 : Installation de Docker uniquement
+# Le premier chargement du PBF est gere par le DAG Airflow 'reload_nominatim_cloud'
+# La VM demarre sans lancer Nominatim. Airflow le declenche quand la donnee est prete.
+package_upgrade: true
+packages:
+  - apt-transport-https
+  - ca-certificates
+  - curl
+  - software-properties-common
+  - osmium-tool
+
+write_files:
+  - path: /opt/nominatim/reload.sh
+    permissions: '0755'
+    content: |
+      #!/bin/bash
+      # reload.sh - Telecharge le PBF depuis le Data Lake et redemarre Nominatim
+      # Appele par le DAG Airflow 'reload_nominatim_cloud' via 'az vm run-command invoke'
+      set -e
+      STORAGE_ACCOUNT="${storage_account_name}"
+      STORAGE_KEY="${storage_account_key}"
+      PBF_DEST="/opt/nominatim/data/latest.osm.pbf"
+
+      echo "[reload.sh] Arret du conteneur Nominatim existant..."
+      cd /opt/nominatim
+      docker-compose down || true
+
+      echo "[reload.sh] Telechargement du PBF filtre depuis Azure Data Lake Gold..."
+      az storage blob download \
+        --account-name "$STORAGE_ACCOUNT" \
+        --account-key "$STORAGE_KEY" \
+        --container-name gold \
+        --name pbf/files/nord-pas-de-calais-filtered.osm.pbf \
+        --file "$PBF_DEST" \
+        --no-progress
+
+      echo "[reload.sh] Demarrage de Nominatim..."
+      docker-compose up -d
+      echo "[reload.sh] Nominatim demarre. Import en cours (10-20 min)..."
+
+runcmd:
+  - curl -fsSL https://download.docker.com/linux/ubuntu/gpg | apt-key add -
+  - add-apt-repository "deb [arch=amd64] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable"
+  - apt-get update -y
+  - apt-get install -y docker-ce docker-compose-plugin docker-compose
+  - curl -sL https://aka.ms/InstallAzureCLIDeb | bash
+  - systemctl enable docker
+  - systemctl start docker
+  - mkdir -p /opt/nominatim/data
+  - chown -R 1000:1000 /opt/nominatim/data
+  - |
+    cat > /opt/nominatim/docker-compose.yml << 'EOF'
+    version: '3'
+    services:
+      nominatim:
+        container_name: nominatim
+        image: mediagis/nominatim:4.4
+        restart: unless-stopped
+        ports:
+          - "80:8080"
+          - "8080:8080"
+        environment:
+          - PBF_PATH=/nominatim/data/latest.osm.pbf
+          - REPLICATION_URL=https://download.geofabrik.de/europe/france/nord-pas-de-calais-updates/
+          - IMPORT_WIKIPEDIA=false
+          - NOMINATIM_PASSWORD=${nominatim_password}
+          - NOMINATIM_OSM2PGSQL_CACHE=4096
+          - THREADS=4
+        volumes:
+          - nominatim-data:/var/lib/postgresql/14/main
+          - /opt/nominatim/data:/nominatim/data
+        shm_size: 2gb
+    volumes:
+      nominatim-data:
+    EOF
+  - echo "[cloud-init] Installation terminee. VM prete. Airflow doit lancer le DAG reload_nominatim_cloud pour charger les donnees."
