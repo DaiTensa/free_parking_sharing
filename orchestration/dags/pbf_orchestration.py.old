@@ -1,0 +1,377 @@
+"""
+DAG d'orchestration pour le scraper PBF et mise à jour Nominatim.
+
+Ce DAG automatise :
+1. L'exécution du scraper Scrapy pour extraire les métadonnées PBF
+2. Le téléchargement des fichiers .osm.pbf si nouvelle version
+3. Le stockage des métadonnées dans PostgreSQL
+4. La mise à jour du lien symbolique pour Nominatim
+"""
+from airflow.decorators import dag, task
+from airflow.operators.bash import BashOperator
+from airflow.operators.empty import EmptyOperator
+from datetime import datetime, timedelta
+import json
+import os
+import requests
+import hashlib
+import psycopg2
+from pathlib import Path
+import subprocess
+
+
+@dag(
+    dag_id="pbf_orchestration",
+    description="Orchestration du scraper PBF et mise à jour Nominatim",
+    start_date=datetime(2024, 1, 1),
+    schedule=None,  # Exécution manuelle uniquement (pas de schedule automatique)
+    catchup=False,
+    tags=["pbf", "scraper", "nominatim"],
+    default_args={
+        "owner": "data_engineer",
+        "retries": 2,
+        "retry_delay": timedelta(minutes=5),
+    }
+)
+def pbf_orchestration():
+    
+    # Configuration
+    SCRAPER_DIR = "/opt/airflow/scraper/pbfcrwal"
+    DATA_DIR = "/opt/airflow/data/pbf"
+    REGION = "nord-pas-de-calais"
+    
+    # PostgreSQL Configuration
+    PG_HOST = os.getenv("POSTGRES_HOST", "host.docker.internal")
+    PG_PORT = int(os.getenv("POSTGRES_PORT"))
+    PG_DB = os.getenv("POSTGRES_DB")
+    PG_USER = os.getenv("POSTGRES_AIRFLOW_USER")
+    PG_PASSWORD = os.getenv("POSTGRES_AIRFLOW_PASSWORD")
+    
+    @task()
+    def run_scrapy_spider():
+        """Exécute le spider Scrapy pour extraire les métadonnées PBF."""
+        output_file = f"{DATA_DIR}/metadata_temp.jsonl"
+        
+        result = subprocess.run(
+            ["python", "scrap_process.py", output_file],
+            cwd=SCRAPER_DIR,
+            capture_output=True,
+            text=True
+        )
+        
+        if result.returncode != 0:
+            raise Exception(f"Scraper failed: {result.stderr}")
+        
+        print(f"Scraper completed: {output_file}")
+        return output_file
+    
+
+    @task()
+    def parse_metadata(metadata_file: str):
+        """Parse le fichier JSON et extrait les informations."""
+        import re
+        
+        with open(metadata_file, 'r') as f:
+            data = json.loads(f.readline())
+        
+        # Parser le nouveau format: "...contains all OSM data up to 2025-12-22T21:21:03Z..."
+        text = data['text']
+        
+        # Extraire la date au format ISO avec regex
+        iso_date_pattern = r'(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)'
+        match = re.search(iso_date_pattern, text)
+        
+        if not match:
+            raise ValueError(f"Could not extract timestamp from text: {text}")
+        
+        last_modified_str = match.group(1)
+        # Convertir ISO format avec Z en datetime
+        last_modified = datetime.strptime(last_modified_str, '%Y-%m-%dT%H:%M:%SZ')
+        
+        metadata = {
+            'url': data['url'],
+            'last_modified': last_modified.isoformat(),
+            'file_name': data['url'].split('/')[-1],
+            'region': REGION,
+            'metadata_text': text
+        }
+        
+        print(f"Metadata parsed: {metadata}")
+        return metadata
+    
+    
+    @task()
+    def cleanup_metadata_file(metadata: dict):  # ← metadata au lieu de metadata_file
+        """Supprime le fichier metadata temporaire."""
+        metadata_file = f"{DATA_DIR}/metadata_temp.jsonl"  # ← Reconstruit le chemin
+        try:
+            if os.path.exists(metadata_file):
+                os.remove(metadata_file)
+                print(f"Fichier temporaire supprimé: {metadata_file}")
+        except Exception as e:
+            print(f"Avertissement: impossible de supprimer {metadata_file}: {e}")
+        return metadata  # ← Retourne metadata
+    
+    
+    @task.branch()
+    def check_new_version(metadata: dict):
+        """Vérifie si une nouvelle version est disponible."""
+        conn = psycopg2.connect(
+            host=PG_HOST,
+            port=PG_PORT,
+            database=PG_DB,
+            user=PG_USER,
+            password=PG_PASSWORD
+        )
+        cursor = conn.cursor()
+        
+        cursor.execute(
+            """
+            SELECT last_modified, url 
+            FROM pbf_metadata 
+            WHERE region = %s AND is_current = true
+            ORDER BY scraped_at DESC 
+            LIMIT 1
+            """,
+            (metadata['region'],)
+        )
+        
+        result = cursor.fetchone()
+        conn.close()
+        
+        if result is None:
+            print("Première version, téléchargement nécessaire")
+            return 'download_pbf_file'
+        
+        db_last_modified = result[0]
+        new_last_modified = datetime.fromisoformat(metadata['last_modified'])
+        
+        if new_last_modified > db_last_modified:
+            print(f"Nouvelle version détectée: {new_last_modified} > {db_last_modified}")
+            return 'download_pbf_file'
+        else:
+            print(f"Pas de nouvelle version: {new_last_modified} == {db_last_modified}")
+            return 'skip_download'
+    
+    
+    @task()
+    def download_pbf_file(metadata: dict):
+        """Télécharge le fichier PBF."""
+        url = metadata['url']
+        file_name = metadata['file_name']
+        temp_path = f"{DATA_DIR}/current/{file_name}.tmp"
+        final_path = f"{DATA_DIR}/current/{file_name}"
+        
+        print(f"Téléchargement depuis: {url}")
+        
+        response = requests.get(url, stream=True)
+        response.raise_for_status()
+        
+        total_size = int(response.headers.get('content-length', 0))
+        downloaded = 0
+        
+        with open(temp_path, 'wb') as f:
+            for chunk in response.iter_content(chunk_size=8192):
+                f.write(chunk)
+                downloaded += len(chunk)
+                
+                # Log tous les 50MB
+                if downloaded % (50 * 1024 * 1024) == 0:
+                    progress = (downloaded / total_size) * 100 if total_size > 0 else 0
+                    print(f"Progress: {downloaded / (1024*1024):.0f}MB / {total_size / (1024*1024):.0f}MB ({progress:.1f}%)")
+        
+        # Renommer une fois le téléchargement terminé
+        os.rename(temp_path, final_path)
+        
+        print(f"Téléchargement terminé: {final_path}")
+        
+        return {
+            **metadata,
+            'file_path': final_path,
+            'file_size': total_size
+        }
+    
+    
+    @task()
+    def verify_file_integrity(download_info: dict):
+        """Calcule le hash MD5 du fichier téléchargé."""
+        file_path = download_info['file_path']
+        
+        print(f"Calcul du hash MD5 pour: {file_path}")
+        
+        md5_hash = hashlib.md5()
+        with open(file_path, 'rb') as f:
+            for chunk in iter(lambda: f.read(4096), b""):
+                md5_hash.update(chunk)
+        
+        checksum = md5_hash.hexdigest()
+        
+        print(f"MD5: {checksum}")
+        
+        return {
+            **download_info,
+            'file_hash': checksum
+        }
+    
+    
+    @task()
+    def archive_old_version(file_info: dict):
+        """Archive l'ancienne version du fichier."""
+        import shutil
+        
+        current_dir = Path(f"{DATA_DIR}/current")
+        archive_dir = Path(f"{DATA_DIR}/archive")
+        archive_dir.mkdir(exist_ok=True)
+        
+        # Trouver les anciens fichiers
+        old_files = [f for f in current_dir.glob("*.osm.pbf") if f.name != file_info['file_name']]
+        
+        for old_file in old_files:
+            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            archive_name = f"{old_file.stem}_{timestamp}.osm.pbf"
+            archive_path = archive_dir / archive_name
+            
+            shutil.move(str(old_file), str(archive_path))
+            print(f"Archivé: {old_file.name} → {archive_name}")
+        
+        return file_info
+    
+    
+    @task()
+    def update_database(file_info: dict):
+        """Met à jour la base de données PostgreSQL."""
+        conn = psycopg2.connect(
+            host=PG_HOST,
+            port=PG_PORT,
+            database=PG_DB,
+            user=PG_USER,
+            password=PG_PASSWORD
+        )
+        cursor = conn.cursor()
+        
+        try:
+            # Désactiver les anciennes versions
+            cursor.execute(
+                "UPDATE pbf_metadata SET is_current = false WHERE region = %s AND is_current = true",
+                (file_info['region'],)
+            )
+            
+            # Insérer la nouvelle version
+            cursor.execute(
+                """
+                INSERT INTO pbf_metadata 
+                (region, url, file_size, last_modified, file_hash, metadata_text, 
+                 download_status, local_path, downloaded_at, is_current)
+                VALUES (%s, %s, %s, %s, %s, %s, 'completed', %s, %s, true)
+                RETURNING id
+                """,
+                (
+                    file_info['region'],
+                    file_info['url'],
+                    file_info['file_size'],
+                    file_info['last_modified'],
+                    file_info['file_hash'],
+                    file_info['metadata_text'],
+                    file_info['file_path'],
+                    datetime.now()
+                )
+            )
+            
+            inserted_id = cursor.fetchone()[0]
+            conn.commit()
+            print(f"Base de données mise à jour: {inserted_id}")
+            
+        finally:
+            conn.close()
+        
+        return file_info
+    
+    
+    # Tâche vide pour le skip
+    skip_download_task = EmptyOperator(task_id='skip_download')
+    
+    
+    # Créer un lien symbolique pour Nominatim
+    create_symlink = BashOperator(
+        task_id='create_symlink_for_nominatim',
+        trigger_rule='none_failed_min_one_success',
+        bash_command="""
+        cd /opt/airflow/data/pbf/current
+        LATEST_FILE=$(ls -t *.osm.pbf 2>/dev/null | head -1)
+        if [ -n "$LATEST_FILE" ]; then
+            ln -sf "$LATEST_FILE" latest.osm.pbf
+            echo "Lien symbolique créé: latest.osm.pbf → $LATEST_FILE"
+        else
+            echo "Aucun fichier PBF trouvé"
+        fi
+        """
+    )
+    
+    # Redémarrer Nominatim pour charger le nouveau fichier PBF
+    restart_nominatim = BashOperator(
+        task_id='restart_nominatim',
+        trigger_rule='none_failed_min_one_success',
+        bash_command="""
+        echo "Redémarrage de Nominatim pour charger le nouveau fichier PBF..."
+        
+        # Vérifier si le conteneur existe
+        if docker inspect nominatim >/dev/null 2>&1; then
+            echo "Conteneur Nominatim trouvé"
+            
+            # Arrêter le conteneur
+            echo "Arrêt du conteneur..."
+            docker stop nominatim || true
+            
+            # Supprimer le conteneur (libère le volume)
+            echo "Suppression du conteneur..."
+            docker rm nominatim || true
+            
+            # Supprimer le volume de données pour forcer le réimport
+            echo "Suppression des anciennes données..."
+            docker volume rm free_parking_sharing_nominatim-data || true
+            
+            # Redémarrer le conteneur (il va réimporter les données)
+            echo "Redémarrage et réimport des données..."
+            cd /opt/airflow/..
+            docker compose -f docker-compose.geocoding.yml up -d nominatim
+            
+            echo "Nominatim redémarré - Import en cours (cela peut prendre quelques minutes)"
+            echo "Vérifiez les logs: docker logs -f nominatim"
+        else
+            echo "Conteneur Nominatim non trouvé - Skip"
+        fi
+        """
+    )
+
+    
+    # Tâche de fin
+    end_task = EmptyOperator(task_id='end', trigger_rule='none_failed_min_one_success')
+    
+    
+    # Définir le workflow
+    metadata_file = run_scrapy_spider()
+    metadata = parse_metadata(metadata_file)
+    branch = check_new_version(metadata)
+
+    
+    # Branche téléchargement
+    download_info = download_pbf_file(metadata)
+    verified_info = verify_file_integrity(download_info)
+    archived_info = archive_old_version(verified_info)
+    updated_info = update_database(archived_info)
+    
+    # Dépendances
+    metadata >> cleanup_metadata_file(metadata) >> branch
+    branch >> [download_info, skip_download_task]
+    
+    # Si téléchargement : update_database -> create_symlink -> restart_nominatim -> end
+    updated_info >> create_symlink >> restart_nominatim >> end_task
+    
+    # Si skip : skip_download -> end (pas de redémarrage)
+    skip_download_task >> end_task
+
+
+# Instancier le DAG
+pbf_orchestration()
+
+
