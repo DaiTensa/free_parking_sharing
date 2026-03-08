@@ -1,0 +1,9 @@
+# Astro Runtime includes the following pre-installed providers packages: https://www.astronomer.io/docs/astro/runtime-image-architecture#provider-packages
+scrapy==2.11.0
+apache-airflow-providers-microsoft-azure==4.0.0
+apache-airflow-providers-snowflake==6.5.4
+psycopg2-binary
+asyncpg
+azure-storage-blob
+azure-identity
+praw>=7.7.0
