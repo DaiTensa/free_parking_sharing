@@ -49,17 +49,19 @@ infrastructure/
 
 ## État Actuel
 
-### Modules complétés : 7/7
+### Modules complétés : 9/9
 
-| Module | Status | Description |
-|--------|--------|-------------|
-| **resource_group** | | Resource Group avec tags standards |
-| **networking** | | VNet, 2 Subnets, NSG, Public IP |
-| **key_vault** | | Key Vault, Secrets, Managed Identity |
-| **monitoring** | | Log Analytics, Action Groups, Alertes |
-| **database** | | PostgreSQL Flexible Server |
-| **data_lake** | | ADLS Gen2 (Bronze/Silver/Gold) |
-| **compute** | | ACR, Container App Environment, Container App |
+| Module | Description |
+|--------|-------------|
+| **resource_group** | Resource Group avec tags standards |
+| **networking** | VNet, 2 Subnets, NSG, Public IP |
+| **key_vault** | Key Vault, Secrets, Managed Identity |
+| **monitoring** | Log Analytics, Action Groups, Alertes |
+| **database** | PostgreSQL Flexible Server |
+| **data_lake** | ADLS Gen2 (Bronze/Silver/Gold) |
+| **compute** | ACR, Container App Environment, Container App |
+| **rbac** | RBAC assignments pour Managed Identity et SP Airflow |
+| **vm_nominatim** | VM Ubuntu 22.04 pour Nominatim (IaaS) |
 
 ### Infrastructure validee
 
@@ -81,7 +83,7 @@ nominatim_public_ip        = "<valeur apres deploy>"
 ```
 
 > [!NOTE]
-> Pour consulter les étapes détaillées de développement, voir [`../etapes_realisees/infrastructure/`](../etapes_realisees/infrastructure/)
+> Pour plus de détails sur le workflow de déploiement, voir [`docs/deployment_guide.md`](../docs/deployment_guide.md) et [`docs/azure_deployment_plan.md`](../docs/azure_deployment_plan.md).
 
 ---
 
@@ -117,15 +119,11 @@ cd infrastructure/environments/dev
 ./deploy_infra.sh
 ```
 
-**Mises à jour code backend uniquement** :
+**Mises à jour code backend/frontend uniquement** :
 ```bash
-cd ../../../  # Retour à la racine du projet
-./deploy_backend.sh
-```
-
-**Déploiement complet (infra + backend)** :
-```bash
-./deploy_all.sh  # À la racine du projet
+# Depuis la racine du projet
+./scripts/build_and_push_acr.sh          # frontend seulement
+./scripts/build_and_push_acr.sh --all    # backend + frontend
 ```
 
 > [!TIP]
@@ -336,6 +334,8 @@ terraform apply tfplan
 | **database** | PostgreSQL Flexible Server | sku_name, storage_mb | server_fqdn, database_name |
 | **data_lake** | ADLS Gen2, Containers | account_tier, containers | storage_account_name, container_names |
 | **compute** | ACR, Container App Environment, Container App | acr_sku, deploy_backend_app | registry_login_server |
+| **rbac** | Role Assignments | principal_id, scope | assignment_ids |
+| **vm_nominatim** | VM Ubuntu 22.04, NIC, OS Disk | vm_size, admin_username | public_ip, vm_id |
 
 ### Utilisation
 
@@ -526,33 +526,6 @@ az ad sp show --id <appId> --query id -o tsv
 - Secrets geres via Key Vault (db-password, nominatim-password, airflow-db-password)
 
 ---
-
-## Git et Versioning
-
-### Stratégie de branches
-
-L'infrastructure Terraform suit une stratégie GitFlow :
-
-```
-main (production)
-├── develop (intégration)
-└── feature/infrastructure-terraform (développement actif)
-```
-
-### Workflow recommandé
-
-**Pour commiter l'infrastructure** :
-```bash
-git checkout -b feature/infrastructure-terraform
-git add infrastructure/
-git commit -m "feat: Azure infrastructure with Terraform
-
-- Modular Terraform architecture (7 modules)
-- PostgreSQL, ACR, Container Apps, Data Lake
-- Deployment scripts (deploy_infra.sh, deploy_backend.sh)
-- Multi-environment support (dev/staging/prod)"
-git push -u origin feature/infrastructure-terraform
-```
 
 ---
 

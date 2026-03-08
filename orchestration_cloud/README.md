@@ -16,9 +16,12 @@ orchestration_cloud/
 ├── .env.example            # Template
 ├── requirements.txt        # Dependances Python Azure
 └── dags/
-    ├── database_init_cloud.py   # Init tables PostgreSQL Azure (a lancer une seule fois)
-    ├── pbf_scraper_cloud.py     # Scrape metadata PBF -> ADLS Bronze
-    └── pbf_deployment_cloud.py  # Download PBF + upload ADLS + update DB + restart Nominatim ACA
+    ├── database_init_cloud.py      # Init tables PostgreSQL Azure (une seule fois)
+    ├── pbf_scraper_cloud.py        # Scrape metadata PBF -> ADLS Bronze
+    ├── pbf_transform_cloud.py      # Transformation Bronze -> Silver (Pandas)
+    ├── pbf_deployment_cloud.py     # Download PBF + upload ADLS + update DB
+    ├── reload_nominatim_cloud.py   # Restart Nominatim sur VM Azure (runcommand)
+    └── openmetadata_ingestion.py   # Ingestion catalogue OpenMetadata
 ```
 
 ---
@@ -91,7 +94,10 @@ Acceder a http://localhost:8083 (airflow / airflow) et executer dans cet ordre :
 |---|---|---|---|
 | 1 | `database_init_cloud` | Cree les tables sur PostgreSQL Azure + donnees exemple | Une seule fois |
 | 2 | `pbf_scraper_cloud` | Scrape Geofabrik et upload metadata vers ADLS Bronze | Periodique |
-| 3 | `pbf_deployment_cloud` | Download PBF + upload ADLS + update DB + restart Nominatim | Periodique |
+| 3 | `pbf_transform_cloud` | Transformation Bronze → Silver (nettoyage Pandas) | Apres scraper |
+| 4 | `pbf_deployment_cloud` | Download PBF + upload ADLS + update DB | Periodique |
+| 5 | `reload_nominatim_cloud` | Restart Nominatim sur VM Azure via runcommand | Apres deployment |
+| 6 | `openmetadata_ingestion` | Ingestion du catalogue OpenMetadata | Periodique |
 
 ---
 
@@ -155,6 +161,6 @@ Aucun Service Principal ni storage key n'est requis dans le `.env`.
 | Base de donnees app | parking-postgres (Docker local) | Azure PostgreSQL Flexible (SSL) |
 | Stockage fichiers | `/opt/airflow/data/` (local) | ADLS Gen2 Bronze |
 | Nominatim | Container Docker local | Azure Container App |
-| Port Airflow UI | 8081 | 8083 |
+| Port Airflow UI | 8080 | 8083 |
 | Image Docker | `apache/airflow:2.10.4` (officielle) | Build custom (+ az CLI) |
 | Auth Azure | N/A | DefaultAzureCredential via az login |
