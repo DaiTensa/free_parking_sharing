@@ -6,7 +6,7 @@ from typing import Optional, List
 from app.database import get_db
 from app.models.parking import Parking, ParkingStatus
 from app.models.reservation import Reservation
-from app.models.user import User
+from app.models.user import User, UserRole
 from app.schemas.parking import (
     ParkingCreate,
     ParkingUpdate,
@@ -212,7 +212,7 @@ async def update_parking(
     
     # Seul le propriétaire ou un admin peut modifier la place
     # Les autres utilisateurs voient un 403 (pas un 404 — on ne cache pas l'existence)
-    if parking.created_by_user_id != current_user.id and current_user.role != "admin":
+    if parking.created_by_user_id != current_user.id and current_user.role != UserRole.ADMIN:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Not authorized to update this parking spot"

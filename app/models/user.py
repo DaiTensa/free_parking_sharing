@@ -1,7 +1,7 @@
 """
 User model for authentication and user management.
 """
-from sqlalchemy import Column, Integer, String, Boolean, DateTime, Float, Text
+from sqlalchemy import Column, Integer, String, Boolean, DateTime, Float, Text, Enum as SAEnum
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
 
@@ -14,8 +14,8 @@ class UserRole:
     - USER  : accès normal (créer/modifier ses propres parkings, réserver)
     - ADMIN : accès total (supprimer n'importe quelle place, voir tout)
     """
-    USER = "user"
-    ADMIN = "admin"
+    USER = "USER"
+    ADMIN = "ADMIN"
 
 
 class User(Base):
@@ -38,7 +38,7 @@ class User(Base):
     total_reviews = Column(Integer, default=0, nullable=False)
     
     # User status and role
-    role = Column(String(5), default=UserRole.USER, nullable=False)
+    role = Column(SAEnum('USER', 'ADMIN', name='userrole', create_type=False), default=UserRole.USER, nullable=False)
     is_active = Column(Boolean, default=True, nullable=False)
     
     # Timestamps
