@@ -45,7 +45,7 @@ Plateforme collaborative de mutualisation des places de stationnement gratuites 
 | Composant | Technologie |
 |---|---|
 | Backend API | Python 3.11 / FastAPI / SQLAlchemy 2.x |
-| Base de données | PostgreSQL 15 + PostGIS |
+| Base de données | PostgreSQL 15 |
 | Orchestration ETL | Apache Airflow 2.10 |
 | Géocodage | Nominatim / OpenStreetMap |
 | Scraping | Scrapy |
@@ -81,6 +81,7 @@ Plateforme collaborative de mutualisation des places de stationnement gratuites 
     - [Pipeline PBF & Airflow](pbf_orchestration_guide.md) — DAGs locaux et cloud
     - [Intégration Nominatim](nominatim_integration_guide.md) — Communication API ↔ Nominatim
     - [Guide DBeaver](dbeaver_nominatim_guide.md) — Connexion aux bases de données
+    - [Catalogue de Données](data_catalog_guide.md) — OpenMetadata, ingestion PostgreSQL & ADLS Gen2
 
 === "Déploiement & Dev"
     - [Guide de Déploiement](deployment_guide.md) — Local et Azure

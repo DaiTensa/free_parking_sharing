@@ -69,6 +69,7 @@ nav:
       - Pipeline PBF & Airflow: pbf_orchestration_guide.md
       - Intégration Nominatim: nominatim_integration_guide.md
       - Guide DBeaver & Nominatim: dbeaver_nominatim_guide.md
+      - Catalogue de Données (OpenMetadata): data_catalog_guide.md
   - Base de Données:
       - Initialisation: database_initialization.md
   - Déploiement:
