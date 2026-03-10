@@ -77,3 +77,5 @@ nav:
   - Développement:
       - Guide des Tests: testing_guide.md
       - Troubleshooting: troubleshooting_airflow_nominatim.md
+  - Conformité:
+      - RGPD — Feuille de route: rgpd_guide.md

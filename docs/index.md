@@ -88,11 +88,11 @@ Plateforme collaborative de mutualisation des places de stationnement gratuites 
     - [Guide des Tests](testing_guide.md) — 55 tests, règles métier
     - [Troubleshooting](troubleshooting_airflow_nominatim.md) — Résolution des problèmes courants
 
+=== "Conformité"
+    - [RGPD — Feuille de route](rgpd_guide.md) — Droits utilisateurs, purges périodiques, registre Art.30
+
 ---
 
 ## Comptes de Test
 
-| Rôle | Email | Mot de passe |
-|---|---|---|
-| Admin | `admin@parking.com` | `Admin123!` |
-| User | `user@parking.com` | `User123!` |
+Des comptes de démonstration sont disponibles pour tester l'application. Les credentials sont fournis sur demande lors de la session de présentation.
