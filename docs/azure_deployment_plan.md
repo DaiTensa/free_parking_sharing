@@ -153,7 +153,7 @@ terraform {
 terraform {
   backend "azurerm" {
     resource_group_name  = "terraform-state-rg"
-    storage_account_name = "tfstatefreeparking"
+    storage_account_name = "<tfstate_storage_account>"
     container_name       = "tfstate"
     key                  = "staging.terraform.tfstate"  # ou prod.terraform.tfstate
   }
@@ -163,12 +163,12 @@ terraform {
 **Prérequis Backend Remote:**
 ```bash
 az group create --name terraform-state-rg --location francecentral
-az storage account create --name tfstatefreeparking \
+az storage account create --name <tfstate_storage_account> \
   --resource-group terraform-state-rg \
   --sku Standard_LRS \
   --encryption-services blob
 az storage container create --name tfstate \
-  --account-name tfstatefreeparking
+  --account-name <tfstate_storage_account>
 ```
 
 ### Exemples de Modules
@@ -677,7 +677,7 @@ az role assignment create \
 AZURE_SUBSCRIPTION_ID=xxx
 AZURE_TENANT_ID=xxx
 AZURE_RESOURCE_GROUP=free-parking-rg
-ADLS_ACCOUNT_NAME=freeparkingdatalake
+ADLS_ACCOUNT_NAME=<storage_account_name>
 NOMINATIM_CONTAINER_APP_NAME=nominatim
 
 # PostgreSQL
@@ -761,7 +761,7 @@ terraform apply
 cd infrastructure/environments/staging
 terraform init \
   -backend-config="resource_group_name=terraform-state-rg" \
-  -backend-config="storage_account_name=tfstatefreeparking" \
+  -backend-config="storage_account_name=<tfstate_storage_account>" \
   -backend-config="container_name=tfstate" \
   -backend-config="key=staging.terraform.tfstate"
 terraform plan
@@ -783,7 +783,7 @@ terraform apply
 cd infrastructure/environments/staging
 terraform init \
   -backend-config="resource_group_name=terraform-state-rg" \
-  -backend-config="storage_account_name=tfstatefreeparking" \
+  -backend-config="storage_account_name=<tfstate_storage_account>" \
   -backend-config="container_name=tfstate" \
   -backend-config="key=staging.terraform.tfstate"
 terraform plan

@@ -42,7 +42,7 @@ docker compose -f docker-compose.catalog.yml down
 
 - **Service OpenMetadata** : `freeparking-postgresql`
 - **Type** : Database Service → PostgreSQL
-- **Host** : `freeparking-dev-db.postgres.database.azure.com:5432`
+- **Host** : `<project_prefix>-db.postgres.database.azure.com:5432`
 - **Base** : `parking`
 - **Ingestion** : via pipeline UI OpenMetadata (connecteur natif)
 
@@ -60,7 +60,7 @@ docker compose -f docker-compose.catalog.yml down
 
 - **Service OpenMetadata** : `freeparking-datalake`
 - **Type** : Database Service → Datalake
-- **Compte Azure** : `freeparkingdev78658`
+- **Compte Azure** : `<storage_account_name>`
 - **Authentification** : Service Principal `openmetadata-adls-reader` (rôle `Storage Blob Data Reader`)
 - **Ingestion** : CLI `metadata ingest` depuis le container `openmetadata_ingestion`
 
@@ -87,7 +87,7 @@ Le Service Principal `openmetadata-adls-reader` doit exister :
 az ad sp create-for-rbac \
   --name "openmetadata-adls-reader" \
   --role "Storage Blob Data Reader" \
-  --scopes "/subscriptions/<SUB_ID>/resourceGroups/freeparking-dev-rg/providers/Microsoft.Storage/storageAccounts/freeparkingdev78658"
+  --scopes "/subscriptions/<SUB_ID>/resourceGroups/<resource_group>/providers/Microsoft.Storage/storageAccounts/<storage_account_name>"
 # Conserver : appId, password, tenant
 ```
 
@@ -108,7 +108,7 @@ JWT=$(curl -s -X POST http://localhost:8585/api/v1/users/login \
 cat > /tmp/adls_bronze.yaml << EOF
 source:
   type: datalake
-  serviceName: freeparking-datalake
+  serviceName: <openmetadata_service_name>
   serviceConnection:
     config:
       type: Datalake
@@ -117,7 +117,7 @@ source:
           clientId: "<SP_APP_ID>"
           clientSecret: "<SP_PASSWORD>"
           tenantId: "<TENANT_ID>"
-          accountName: "freeparkingdev78658"
+          accountName: "<storage_account_name>"
       bucketName: "bronze"
   sourceConfig:
     config:

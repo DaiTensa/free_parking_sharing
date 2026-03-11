@@ -33,6 +33,11 @@ variable "dev_ip_address" {
   default     = ""
 }
 
+variable "storage_account_name" {
+  description = "Nom unique du compte de stockage ADLS Gen2 (3-24 caractères, alphanumérique)"
+  type        = string
+}
+
 variable "deploy_apps" {
   description = "Booleen pour deployer ou non les Container Apps (Phase 3)"
   type        = bool

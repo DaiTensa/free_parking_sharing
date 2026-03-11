@@ -204,11 +204,11 @@ terraform output
 Outputs disponibles après `apply` :
 
 ```
-database_server_fqdn       = "freeparking-dev-db.postgres.database.azure.com"
-data_lake_name             = "freeparkingdev78658"
-data_lake_dfs_endpoint     = "https://freeparkingdev78658.dfs.core.windows.net/"
-key_vault_name             = "freeparking-dev-kv"
-key_vault_uri              = "https://freeparking-dev-kv.vault.azure.net/"
+database_server_fqdn       = "<project_prefix>-db.postgres.database.azure.com"
+data_lake_name             = "<storage_account_name>"
+data_lake_dfs_endpoint     = "https://<storage_account_name>.dfs.core.windows.net/"
+key_vault_name             = "<project_prefix>-kv"
+key_vault_uri              = "https://<project_prefix>-kv.vault.azure.net/"
 managed_identity_client_id = "<valeur après deploy>"
 nominatim_public_ip        = "<valeur après deploy>"
 ```
@@ -258,7 +258,7 @@ cd infrastructure/environments/staging
 
 terraform init \
   -backend-config="resource_group_name=terraform-state-rg" \
-  -backend-config="storage_account_name=tfstatefreeparking" \
+  -backend-config="storage_account_name=<tfstate_storage_account>" \
   -backend-config="container_name=tfstate" \
   -backend-config="key=staging.terraform.tfstate"
 

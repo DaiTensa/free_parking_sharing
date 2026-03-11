@@ -74,11 +74,11 @@ terraform plan
 ### Outputs apres apply
 
 ```
-database_server_fqdn       = "freeparking-dev-db.postgres.database.azure.com"
-data_lake_name             = "freeparkingdev78658"
-data_lake_dfs_endpoint     = "https://freeparkingdev78658.dfs.core.windows.net/"
-key_vault_name             = "freeparking-dev-kv"
-key_vault_uri              = "https://freeparking-dev-kv.vault.azure.net/"
+database_server_fqdn       = "<project_prefix>-db.postgres.database.azure.com"
+data_lake_name             = "<storage_account_name>"
+data_lake_dfs_endpoint     = "https://<storage_account_name>.dfs.core.windows.net/"
+key_vault_name             = "<project_prefix>-kv"
+key_vault_uri              = "https://<project_prefix>-kv.vault.azure.net/"
 managed_identity_client_id = "<valeur apres deploy>"
 nominatim_public_ip        = "<valeur apres deploy>"
 ```
@@ -253,7 +253,7 @@ az group create \
 
 # Créer le Storage Account
 az storage account create \
-  --name tfstatefreeparking \
+  --name <tfstate_storage_account> \
   --resource-group terraform-state-rg \
   --sku Standard_LRS \
   --encryption-services blob
@@ -261,7 +261,7 @@ az storage account create \
 # Créer le container
 az storage container create \
   --name tfstate \
-  --account-name tfstatefreeparking
+  --account-name <tfstate_storage_account>
 ```
 
 #### Déploiement
@@ -272,7 +272,7 @@ cd infrastructure/environments/staging
 # Initialiser avec backend remote
 terraform init \
   -backend-config="resource_group_name=terraform-state-rg" \
-  -backend-config="storage_account_name=tfstatefreeparking" \
+  -backend-config="storage_account_name=<tfstate_storage_account>" \
   -backend-config="container_name=tfstate" \
   -backend-config="key=staging.terraform.tfstate"
 
@@ -308,7 +308,7 @@ cd infrastructure/environments/prod
 # Initialiser avec backend remote
 terraform init \
   -backend-config="resource_group_name=terraform-state-rg" \
-  -backend-config="storage_account_name=tfstatefreeparking" \
+  -backend-config="storage_account_name=<tfstate_storage_account>" \
   -backend-config="container_name=tfstate" \
   -backend-config="key=prod.terraform.tfstate"
 

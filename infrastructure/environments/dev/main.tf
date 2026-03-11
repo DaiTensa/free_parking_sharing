@@ -85,7 +85,7 @@ module "data_lake" {
 
   resource_group_name           = module.resource_group.name
   location                      = var.location
-  storage_account_name          = "freeparkingdev78658" # Unique globalement, 3-24 char
+  storage_account_name          = var.storage_account_name # Unique globalement, 3-24 char
   account_tier                  = "Standard"
   replication_type              = "LRS" # Dev: Locally Redundant
   managed_identity_principal_id = module.key_vault.managed_identity_principal_id

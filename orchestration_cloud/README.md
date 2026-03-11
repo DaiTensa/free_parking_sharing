@@ -52,7 +52,7 @@ terraform output  # noter les valeurs
 ```bash
 # Mot de passe PostgreSQL
 az keyvault secret show \
-  --vault-name freeparking-dev-kv \
+  --vault-name <key_vault_name> \
   --name db-password \
   --query value -o tsv
 
@@ -145,8 +145,8 @@ Aucun Service Principal ni storage key n'est requis dans le `.env`.
 
 | Variable | Source | Exemple |
 |---|---|---|
-| `AZURE_STORAGE_ACCOUNT` | `terraform output data_lake_name` | `freeparkingdev78658` |
-| `POSTGRES_HOST` | `terraform output database_server_fqdn` | `freeparking-dev-db.postgres.database.azure.com` |
+| `AZURE_STORAGE_ACCOUNT` | `terraform output data_lake_name` | `<storage_account_name>` |
+| `POSTGRES_HOST` | `terraform output database_server_fqdn` | `<project_prefix>-db.postgres.database.azure.com` |
 | `POSTGRES_AIRFLOW_PASSWORD` | `az keyvault secret show --name db-password` | `'C#>4i{...}'` |
 | `POSTGRES_DB` | Fixe | `parking` |
 | `POSTGRES_AIRFLOW_USER` | Fixe | `pgadmin` |
