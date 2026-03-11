@@ -299,7 +299,7 @@ curl -X POST "http://localhost:8000/api/v1/reservations/release" \
 
 **Mes Réservations** :
 ```bash
-curl "http://localhost:8000/api/v1/reservations/my-reservations" \
+curl "http://localhost:8000/api/v1/reservations/me" \
   -H "Authorization: Bearer $TOKEN"
 ```
 
@@ -316,11 +316,11 @@ curl "http://localhost:8000/api/v1/pbf/current"
 Réponse :
 ```json
 {
-  "region": "ile-de-france",
-  "url": "https://download.geofabrik.de/europe/france/ile-de-france-latest.osm.pbf",
-  "md5": "7f8g9h0i...",
+  "region": "nord-pas-de-calais",
+  "url": "https://download.geofabrik.de/europe/france/nord-pas-de-calais-latest.osm.pbf",
+  "file_hash": "7f8g9h0i...",
   "file_size": 45000000,
-  "download_date": "2025-11-25T12:00:00Z"
+  "downloaded_at": "2025-11-25T12:00:00Z"
 }
 ```
 

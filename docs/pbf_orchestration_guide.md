@@ -148,7 +148,7 @@ cd orchestration
 docker compose up -d
 
 # Interface Airflow
-# http://localhost:8080  (login: airflow / airflow)
+# http://localhost:8081  (login: airflow / airflow)
 
 # Nominatim
 # http://localhost:8082
@@ -174,12 +174,12 @@ az account show
 ### 1. Scraping des métadonnées
 
 **En local** :
-1. Interface Airflow → http://localhost:8080
+1. Interface Airflow → http://localhost:8081
 2. DAG `pbf_scraper` → bouton Play
 3. Résultat : `data/metadatas/metadata_YYYYMMDD_HHMMSS.json`
 
 **Sur Azure** :
-1. Interface Airflow cloud → http://localhost:8080
+1. Interface Airflow cloud → http://localhost:8081
 2. DAG `pbf_scraper_cloud` → bouton Play
 3. Résultat : upload dans ADLS `bronze/pbf/metadata/`
 

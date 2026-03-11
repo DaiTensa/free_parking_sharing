@@ -70,22 +70,24 @@ terraform apply tfplan
 terraform output
 ```
 
-### 2. `deploy_all.sh` — Déploiement complet
+### 2. `build_and_push_acr.sh` — Build et push Docker
 
-**Localisation** : racine du projet
+**Localisation** : `scripts/build_and_push_acr.sh`
 
 Orchestre :
-1. Infrastructure Terraform
-2. Build + push Docker → ACR (backend + streamlit)
-3. Déploiement VM Nominatim
-4. Déploiement applications Container Apps
+1. Build + push Docker → ACR (frontend Streamlit par défaut)
+2. Avec `--all` : build + push backend ET frontend
 
 **Usage** :
 ```bash
-./deploy_all.sh
+# Frontend seulement (99% des cas)
+./scripts/build_and_push_acr.sh
+
+# Backend + frontend
+./scripts/build_and_push_acr.sh --all
 ```
 
-**Durée** : 20-30 minutes (première fois)
+**Durée** : 5-10 minutes
 
 ### 3. Déploiement Airflow cloud
 
@@ -96,7 +98,7 @@ cd orchestration_cloud
 docker compose up -d
 ```
 
-Accéder à l'interface : http://localhost:8080
+Accéder à l'interface : http://localhost:8081
 
 ---
 
@@ -141,9 +143,9 @@ cd infrastructure/environments/dev
 # 2. Vérifier les outputs (IPs, URLs)
 terraform output
 
-# 3. Déploiement complet depuis la racine
+# 3. Build et push des images Docker
 cd ../../..
-./deploy_all.sh
+./scripts/build_and_push_acr.sh --all
 
 # 4. Démarrer l'orchestration cloud
 cd orchestration_cloud
@@ -152,7 +154,7 @@ docker compose up -d
 
 ### Mises à jour du code backend uniquement
 
-Le script `deploy_all.sh` gère le re-build et le push vers ACR.
+Le script `build_and_push_acr.sh` gère le re-build et le push vers ACR.
 
 ### Développement local
 

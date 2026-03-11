@@ -32,24 +32,25 @@ API REST développée avec **FastAPI** pour la gestion et le partage de places d
 
 | Endpoint | Méthode | Description | Auth |
 |----------|---------|-------------|------|
-| `/users/{id}` | GET | Profil public d'un utilisateur | Non |
-| `/users/{id}` | PUT | Modifier son profil | Oui (Owner) |
-| `/users/{id}/avatar` | POST | Uploader une photo de profil | Oui (Owner) |
+| `/users/{user_id}/profile` | GET | Profil public d'un utilisateur | Non |
+| `/users/me/profile` | PUT | Modifier son profil | Oui (Owner) |
+| `/users/me/profile/picture` | POST | Uploader une photo de profil | Oui (Owner) |
+| `/users/{user_id}/reviews` | GET | Avis reçus par un utilisateur | Non |
 
 ### Endpoints — Réservations (`/api/v1/reservations`)
 
 | Endpoint | Méthode | Description | Auth |
 |----------|---------|-------------|------|
 | `/reservations` | POST | Créer une réservation | Oui (User) |
-| `/reservations` | GET | Lister ses réservations | Oui (User) |
-| `/reservations/{id}` | DELETE | Annuler une réservation | Oui (Owner) |
+| `/reservations/me` | GET | Lister ses réservations | Oui (User) |
+| `/reservations/release` | POST | Libérer une place réservée | Oui (Owner) |
 
 ### Endpoints — Avis (`/api/v1/reviews`)
 
 | Endpoint | Méthode | Description | Auth |
 |----------|---------|-------------|------|
 | `/reviews` | POST | Laisser un avis sur un utilisateur | Oui (User) |
-| `/reviews/user/{id}` | GET | Avis reçus par un utilisateur | Non |
+| `/reviews` | GET | Lister les avis (filtres disponibles) | Non |
 
 ### Endpoints — PBF (`/api/v1/pbf`)
 
