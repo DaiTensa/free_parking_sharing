@@ -110,6 +110,8 @@ free_parking_sharing/
 
 ## Documentation
 
+**Documentation en ligne** : https://daitensa.github.io/free_parking_sharing/
+
 | Guide | Description |
 |-------|-------------|
 | [Documentation API](docs/api_documentation.md) | Endpoints, exemples curl, authentification |
@@ -122,13 +124,6 @@ free_parking_sharing/
 | [Plan de déploiement Azure](docs/azure_deployment_plan.md) | Infrastructure cloud |
 
 ---
-
-## Comptes de test
-
-| Rôle | Email | Mot de passe |
-|------|-------|--------------|
-| Admin | `admin@parking.com` | `Admin123!` |
-| User | `user@parking.com` | `User123!` |
 
 ---
 
