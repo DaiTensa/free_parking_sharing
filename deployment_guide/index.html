@@ -955,9 +955,9 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#2-deploy_allsh-deploiement-complet" class="md-nav__link">
+  <a href="#2-build_and_push_acrsh-build-et-push-docker" class="md-nav__link">
     <span class="md-ellipsis">
-      2. deploy_all.sh — Déploiement complet
+      2. build_and_push_acr.sh — Build et push Docker
     </span>
   </a>
   
@@ -1461,9 +1461,9 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#2-deploy_allsh-deploiement-complet" class="md-nav__link">
+  <a href="#2-build_and_push_acrsh-build-et-push-docker" class="md-nav__link">
     <span class="md-ellipsis">
-      2. deploy_all.sh — Déploiement complet
+      2. build_and_push_acr.sh — Build et push Docker
     </span>
   </a>
   
@@ -1842,23 +1842,25 @@ Airflow cloud est démarré via <code>orchestration_cloud/docker-compose.yaml</c
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>terraform<span class="w"> </span>apply<span class="w"> </span>tfplan
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>terraform<span class="w"> </span>output
 </code></pre></div></p>
-<h3 id="2-deploy_allsh-deploiement-complet">2. <code>deploy_all.sh</code> — Déploiement complet<a class="headerlink" href="#2-deploy_allsh-deploiement-complet" title="Permanent link">&para;</a></h3>
-<p><strong>Localisation</strong> : racine du projet</p>
+<h3 id="2-build_and_push_acrsh-build-et-push-docker">2. <code>build_and_push_acr.sh</code> — Build et push Docker<a class="headerlink" href="#2-build_and_push_acrsh-build-et-push-docker" title="Permanent link">&para;</a></h3>
+<p><strong>Localisation</strong> : <code>scripts/build_and_push_acr.sh</code></p>
 <p>Orchestre :
-1. Infrastructure Terraform
-2. Build + push Docker → ACR (backend + streamlit)
-3. Déploiement VM Nominatim
-4. Déploiement applications Container Apps</p>
+1. Build + push Docker → ACR (frontend Streamlit par défaut)
+2. Avec <code>--all</code> : build + push backend ET frontend</p>
 <p><strong>Usage</strong> :
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>./deploy_all.sh
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Frontend seulement (99% des cas)</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>./scripts/build_and_push_acr.sh
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Backend + frontend</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>./scripts/build_and_push_acr.sh<span class="w"> </span>--all
 </code></pre></div></p>
-<p><strong>Durée</strong> : 20-30 minutes (première fois)</p>
+<p><strong>Durée</strong> : 5-10 minutes</p>
 <h3 id="3-deploiement-airflow-cloud">3. Déploiement Airflow cloud<a class="headerlink" href="#3-deploiement-airflow-cloud" title="Permanent link">&para;</a></h3>
 <p>Airflow cloud s'exécute en local et se connecte à Azure via les credentials <code>az login</code> :</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">cd</span><span class="w"> </span>orchestration_cloud
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d
 </code></pre></div>
-<p>Accéder à l'interface : http://localhost:8080</p>
+<p>Accéder à l'interface : http://localhost:8081</p>
 <hr />
 <h2 id="configuration-terraform">Configuration Terraform<a class="headerlink" href="#configuration-terraform" title="Permanent link">&para;</a></h2>
 <h3 id="fichier-terraformtfvars">Fichier <code>terraform.tfvars</code><a class="headerlink" href="#fichier-terraformtfvars" title="Permanent link">&para;</a></h3>
@@ -1890,16 +1892,16 @@ Airflow cloud est démarré via <code>orchestration_cloud/docker-compose.yaml</c
 <a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># 2. Vérifier les outputs (IPs, URLs)</span>
 <a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>terraform<span class="w"> </span>output
 <a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1"># 3. Déploiement complet depuis la racine</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1"># 3. Build et push des images Docker</span>
 <a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="nb">cd</span><span class="w"> </span>../../..
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>./deploy_all.sh
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>./scripts/build_and_push_acr.sh<span class="w"> </span>--all
 <a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>
 <a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="c1"># 4. Démarrer l&#39;orchestration cloud</span>
 <a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="nb">cd</span><span class="w"> </span>orchestration_cloud
 <a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d
 </code></pre></div>
 <h3 id="mises-a-jour-du-code-backend-uniquement">Mises à jour du code backend uniquement<a class="headerlink" href="#mises-a-jour-du-code-backend-uniquement" title="Permanent link">&para;</a></h3>
-<p>Le script <code>deploy_all.sh</code> gère le re-build et le push vers ACR.</p>
+<p>Le script <code>build_and_push_acr.sh</code> gère le re-build et le push vers ACR.</p>
 <h3 id="developpement-local">Développement local<a class="headerlink" href="#developpement-local" title="Permanent link">&para;</a></h3>
 <h4 id="prerequis_1">Prérequis<a class="headerlink" href="#prerequis_1" title="Permanent link">&para;</a></h4>
 <p>L'API utilise PostgreSQL (port <strong>5436</strong>) fourni par Docker via <code>orchestration/docker-compose.yaml</code>.

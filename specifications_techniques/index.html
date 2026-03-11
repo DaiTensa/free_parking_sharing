@@ -1767,22 +1767,28 @@
 </thead>
 <tbody>
 <tr>
-<td><code>/users/{id}</code></td>
+<td><code>/users/{user_id}/profile</code></td>
 <td>GET</td>
 <td>Profil public d'un utilisateur</td>
 <td>Non</td>
 </tr>
 <tr>
-<td><code>/users/{id}</code></td>
+<td><code>/users/me/profile</code></td>
 <td>PUT</td>
 <td>Modifier son profil</td>
 <td>Oui (Owner)</td>
 </tr>
 <tr>
-<td><code>/users/{id}/avatar</code></td>
+<td><code>/users/me/profile/picture</code></td>
 <td>POST</td>
 <td>Uploader une photo de profil</td>
 <td>Oui (Owner)</td>
+</tr>
+<tr>
+<td><code>/users/{user_id}/reviews</code></td>
+<td>GET</td>
+<td>Avis reçus par un utilisateur</td>
+<td>Non</td>
 </tr>
 </tbody>
 </table>
@@ -1804,15 +1810,15 @@
 <td>Oui (User)</td>
 </tr>
 <tr>
-<td><code>/reservations</code></td>
+<td><code>/reservations/me</code></td>
 <td>GET</td>
 <td>Lister ses réservations</td>
 <td>Oui (User)</td>
 </tr>
 <tr>
-<td><code>/reservations/{id}</code></td>
-<td>DELETE</td>
-<td>Annuler une réservation</td>
+<td><code>/reservations/release</code></td>
+<td>POST</td>
+<td>Libérer une place réservée</td>
 <td>Oui (Owner)</td>
 </tr>
 </tbody>
@@ -1835,9 +1841,9 @@
 <td>Oui (User)</td>
 </tr>
 <tr>
-<td><code>/reviews/user/{id}</code></td>
+<td><code>/reviews</code></td>
 <td>GET</td>
-<td>Avis reçus par un utilisateur</td>
+<td>Lister les avis (filtres disponibles)</td>
 <td>Non</td>
 </tr>
 </tbody>
