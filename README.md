@@ -2,6 +2,23 @@
 
 Plateforme complète de partage de places de parking gratuites avec géolocalisation auto-hébergée et pipeline de données automatisé.
 
+## Documentation
+
+**Documentation en ligne** : https://daitensa.github.io/free_parking_sharing/
+
+| Guide | Description |
+|-------|-------------|
+| [Documentation API](docs/api_documentation.md) | Endpoints, exemples curl, authentification |
+| [Guide de déploiement](docs/deployment_guide.md) | Dev local et déploiement Azure |
+| [Spécifications techniques](docs/specifications_techniques.md) | Choix d'architecture |
+| [Pipeline PBF / Airflow](docs/pbf_orchestration_guide.md) | DAGs et orchestration |
+| [Architecture géolocalisation](docs/geolocalization_architecture.md) | Nominatim et géocodage |
+| [Intégration Nominatim](docs/nominatim_integration_guide.md) | Communication API ↔ Nominatim |
+| [Guide de tests](docs/testing_guide.md) | Stratégie de test, règles métier |
+| [Plan de déploiement Azure](docs/azure_deployment_plan.md) | Infrastructure cloud |
+
+---
+
 ## Fonctionnalités
 
 ### Application
@@ -105,25 +122,6 @@ free_parking_sharing/
 | Géolocalisation | Nominatim (OpenStreetMap) |
 | Infrastructure | Terraform, Azure (Container Apps, ADLS Gen2, Key Vault, VM) |
 | Tests | pytest, httpx, aiosqlite (SQLite in-memory) |
-
----
-
-## Documentation
-
-**Documentation en ligne** : https://daitensa.github.io/free_parking_sharing/
-
-| Guide | Description |
-|-------|-------------|
-| [Documentation API](docs/api_documentation.md) | Endpoints, exemples curl, authentification |
-| [Guide de déploiement](docs/deployment_guide.md) | Dev local et déploiement Azure |
-| [Spécifications techniques](docs/specifications_techniques.md) | Choix d'architecture |
-| [Pipeline PBF / Airflow](docs/pbf_orchestration_guide.md) | DAGs et orchestration |
-| [Architecture géolocalisation](docs/geolocalization_architecture.md) | Nominatim et géocodage |
-| [Intégration Nominatim](docs/nominatim_integration_guide.md) | Communication API ↔ Nominatim |
-| [Guide de tests](docs/testing_guide.md) | Stratégie de test, règles métier |
-| [Plan de déploiement Azure](docs/azure_deployment_plan.md) | Infrastructure cloud |
-
----
 
 ---
 
